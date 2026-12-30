@@ -1,3 +1,6 @@
+# Protocol Factory Harness 
+## Architecture
+
 | Component| Responsibilities   |
 |----------|:-------------:|
 | Skills   | Reusable knowledge and judgment criteria |
