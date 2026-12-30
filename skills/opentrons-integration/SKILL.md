@@ -2,7 +2,7 @@
 name: opentrons-integration
 description: Authors, reviews, migrates, simulates, and troubleshoots official Opentrons Python Protocol API v2 protocols for Flex and OT-2 robots. Use for robot-specific liquid handling, deck and labware setup, pipettes, modules, runtime parameters, liquid classes, and Opentrons App analysis. Use pylabrobot instead when one workflow must support multiple robot vendors.
 license: MIT
-compatibility: Requires Python 3.10+ and uv for local simulation. Flex examples target opentrons 10.0.0 and API 2.29 (documented robot maximum 2.30); the separate OT-2 line targets API 2.28 and uses opentrons 9.0.0 as its local compatibility simulator. Physical execution requires compatible hardware, current robot software, and the appropriate Opentrons App.
+compatibility: Requires Python 3.10+ and uv for local simulation. Flex examples target opentrons 10.2.0 and API 2.29 (documented robot maximum 2.31); the separate OT-2 line targets API 2.28 and uses opentrons 9.0.0 as its local compatibility simulator. Physical execution requires compatible hardware, current robot software, and the appropriate Opentrons App.
 allowed-tools: Read Write Edit Bash
 metadata:
   version: "2.3"
@@ -23,13 +23,13 @@ The verified baseline as of **2026-10-01** is:
 
 - `opentrons==10.0.0` for reproducible Flex simulation.
 - `opentrons==9.0.0` for local OT-2 API 2.28 compatibility simulation.
-- Flex supports API levels 2.15 through 2.30 on current software.
+- Flex supports API levels 2.15 through 2.31 on current software.
 - OT-2 supports API levels 2.0 through 2.28 on current software.
 - API 2.29 and later are Flex-only at this baseline. Keep OT-2 at 2.28 or lower.
 - Bundled Flex templates retain API 2.29 because step grouping is their newest
   required feature. API 2.30 fixes start-only meniscus aspiration.
-- The 10.0.0 library reports a local maximum of 2.31, ahead of the documented
-  robot maximum 2.30. Do not infer robot support from that constant.
+- The 10.2.0 library reports a local maximum of 2.31, ahead of the documented
+  robot maximum 2.31. Do not infer robot support from that constant.
 
 Read `references/sources.md` for the upstream documentation used for this
 snapshot. Recheck the official versioning page before targeting newer robot

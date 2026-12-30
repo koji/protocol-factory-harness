@@ -14,7 +14,7 @@ before generating a production protocol.
 - Local OT-2 API 2.28 compatibility simulation uses `opentrons==9.0.0`, the
   tested shared-line PyPI release that accepts OT-2 protocols at that API level.
 - Current robot-software support documented by Opentrons:
-  - Flex: API 2.15–2.30; API 2.30 maps to robot software 10.0.0.
+  - Flex: API 2.15–2.31; API 2.31 maps to robot software 10.2.0.
   - OT-2: API 2.0–2.28.
 - API 2.29 and newer use separate Flex and OT-2 software/App release lines.
 

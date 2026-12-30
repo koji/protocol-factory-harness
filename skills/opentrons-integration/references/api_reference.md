@@ -1,7 +1,7 @@
 # Opentrons Protocol API v2 Quick Reference
 
-Verified against `opentrons==10.0.0` and the official documentation on
-2026-10-01. This is a curated authoring reference, not a replacement for the
+Verified against `opentrons==10.2.0` and the official documentation on
+2026-12-14. This is a curated authoring reference, not a replacement for the
 [ProtocolContext API reference](https://docs.opentrons.com/python-api/reference/protocols/)
 and its linked class references.
 
@@ -9,7 +9,7 @@ and its linked class references.
 
 | Robot | Supported API range on current software | Documented robot maximum |
 | --- | --- | --- |
-| Flex | 2.15–2.30 | 2.30 |
+| Flex | 2.15–2.30 | 2.31 |
 | OT-2 | 2.0–2.28 | 2.28 |
 
 API versions are independent of the installed Python package and robot software.
@@ -22,7 +22,7 @@ metadata = {
     "author": "Your Name",
     "description": "Purpose and scope.",
 }
-requirements = {"robotType": "Flex", "apiLevel": "2.29"}
+requirements = {"robotType": "Flex", "apiLevel": "2.31"}
 ```
 
 Rules:
@@ -48,6 +48,8 @@ Rules:
 | 2.28 | Flex 20 µL tips; partial-tip return; thermocycler ramp rate; empty tip-rack tracking |
 | 2.29 | Protocol step grouping |
 | 2.30 | Start-only meniscus aspiration without an end location |
+| 2.31 | Adds VacuumModuleContext to support the Vacuum Module. Use the load name vacuumModuleV1 with ProtocolContext.load_module() to load the Vacuum Module on the deck for solid-phase extraction or other vacuum-based protocols. |
+
 
 See
 [Versioning](https://docs.opentrons.com/python-api/versioning/) for complete
@@ -375,6 +377,8 @@ deck-edge and tip-rack-adapter rules in
 | Magnetic Block GEN1 | `magneticBlockV1` | 2.15 |
 | Absorbance Plate Reader | `absorbanceReaderV1` | 2.21 |
 | Flex Stacker | `flexStackerModuleV1` | 2.25 |
+| Vacuum Module | `vacuumModuleV1` | 2.31 |
+
 
 Module availability also depends on robot model and physical generation. See
 `modules_and_deck.md` before choosing a load name.

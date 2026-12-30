@@ -3,9 +3,9 @@
 This guide updates protocols written around robot software 7.3.1 and Protocol
 API 2.19 to the 2026-10-01 baseline:
 
-- Flex: documented maximum Protocol API 2.30; bundled templates retain 2.29.
+- Flex: documented maximum Protocol API 2.31; bundled templates retain 2.29.
 - OT-2: Protocol API 2.28.
-- Flex local simulator: `opentrons==10.0.0`.
+- Flex local simulator: `opentrons==10.2.0`.
 - OT-2 local compatibility simulator: `opentrons==9.0.0`, followed by analysis
   in the current OT-2 App.
 
@@ -18,7 +18,7 @@ API 2.29 and later are not supported on OT-2 at this baseline.
 
 ```python
 # Flex
-requirements = {"robotType": "Flex", "apiLevel": "2.29"}
+requirements = {"robotType": "Flex", "apiLevel": "2.31"}
 
 # OT-2
 requirements = {"robotType": "OT-2", "apiLevel": "2.28"}
@@ -288,9 +288,18 @@ supported options for standard and liquid-class commands are not identical.
 
 - Aspirating at `well.meniscus(target="start")` without an `end_location` is
   supported. Older API levels reject that pattern.
-- The 10.0.0 package exposes `MAX_SUPPORTED_VERSION=2.31`, while the official
-  robot support table stops at 2.30. Check the target robot; do not adopt 2.31
-  from the local constant.
+
+### API 2.31
+
+- Introduced in robot software 10.2.0.
+- Adds `VacuumModuleContext` to support the Flex Vacuum Module. Load it with
+  `vacuumModuleV1` via `ProtocolContext.load_module()` for solid-phase
+  extraction and other vacuum-based protocols.
+- Robot software 10.2.0 supports Flex API 2.15–2.31 and OT-2 API 2.0–2.28.
+  API 2.31 remains Flex-only; OT-2 does not support 2.29+.
+- A Flex protocol at 2.31 requires robot software 10.2.0 or newer. Check the
+  target robot before adopting 2.31 rather than relying on a local package
+  constant.
 
 ## 10. Revisit Module and Deck Assumptions
 
@@ -324,7 +333,7 @@ Do not assume newer pipetting behavior produces assay-equivalent results.
 1. Preserve the original protocol and expected run log.
 2. Update declarations and load names.
 3. Replace deprecated or invalid calls.
-4. Simulate with the robot-specific pin: `opentrons==10.0.0` for Flex or
+4. Simulate with the robot-specific pin: `opentrons==10.2.0` for Flex or
    `opentrons==9.0.0` for OT-2.
 5. Compare command order, tip use, source/destination mapping, and module states.
 6. Test every runtime parameter branch.
