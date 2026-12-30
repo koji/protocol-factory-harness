@@ -56,4 +56,6 @@ create multiple agents
 - Token usage
 
 ### Next step
-LLM as a Judge
+- LLM as a Judge
+- CI for Regression test
+- Dashboard
