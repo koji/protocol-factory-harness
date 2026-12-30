@@ -1,6 +1,8 @@
 # Protocol Factory Harness
 
-Protocol Factory Harness helps users draft protocols from natural language and refine them through review and feedback. It is designed for use with a coding agent and the [Protocol Factory](https://github.com/koji/protocol-factory) extension in VS Code, Cursor, or another editor that supports VS Code extensions.
+Protocol Factory Harness helps users draft Opentrons protocols from natural language and refine them through review and feedback. The goal is to support coding agents such as Claude Code, Codex, and OpenCode without requiring an editor extension. In VS Code and Cursor, users can also work with the [Protocol Factory](https://github.com/koji/protocol-factory) extension.
+
+The current focus is user review. Full automation remains a possible long-term goal. The harness does not track a protocol from the editor through robot execution to measured experimental outcomes. Passing software checks cannot establish whether an experiment succeeded. Lab conditions such as room temperature and differences between reagents can affect results.
 
 ### protocol fix-loop
 https://github.com/koji/protocol-fix-loop  
