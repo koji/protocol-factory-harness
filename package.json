@@ -1,0 +1,14 @@
+{
+  "name": "protocol-factory-harness",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "cz-git": "^1.14.2"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}
