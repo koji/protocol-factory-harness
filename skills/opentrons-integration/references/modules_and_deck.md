@@ -15,6 +15,7 @@ location, and labware before authoring commands.
 | Magnetic Module GEN1/GEN2 | No | Yes | `magnetic module` / `magnetic module gen2` |
 | Temperature Module GEN2 | Yes | Yes | `temperature module gen2` |
 | Thermocycler GEN2 | Yes | Yes | `thermocyclerModuleV2` |
+| Vacuum Module GEN1 | Yes | No | `vacuumModuleV1` |
 
 Notes:
 
@@ -355,6 +356,152 @@ Constraints:
 - The Stacker does not identify what an operator physically loaded.
 - Reserve the corresponding row's shuttle path and check column-3 conflicts.
 - Use capacity helper methods for the exact labware height.
+
+## Flex Vacuum Module, API 2.31+
+
+The Vacuum Module is a Flex-only automated filtration system (protein and
+peptide cleanup, solid-phase extraction, nucleic acid extraction) with an
+enclosed waste collection path. It loads as `vacuumModuleV1` in slot A3 only
+and requires the single aluminum deck adapter spanning slots A3–A4.
+
+- Slot A3: recessed area holding the vacuum base and its attached 6 mm hose.
+- Slot A4: the raised "dock" that stages collars when not on the vacuum base.
+- You cannot store or place well plates directly on the dock.
+- Filter plates must sit on a collar, the vacuum base, or inside a deeper well
+  plate; placing a filter plate directly in an empty slot raises
+  `LabwareIsNotAllowedInLocationError`.
+
+```python
+vacuum = protocol.load_module(
+    module_name="vacuumModuleV1",
+    location="A3",
+)
+```
+
+### Collars and spacers
+
+Collars support filter plates during extraction and are Gripper-compatible.
+Stage a collar on the dock (A4) with `load_adapter_to_dock()`, then load the
+filter plate onto it:
+
+| Collar height | Load name |
+| --- | --- |
+| 45 mm | `opentrons_vacuum_manifold_collar_short` |
+| 74 mm | `opentrons_vacuum_manifold_collar_tall` |
+
+```python
+collar = vacuum.load_adapter_to_dock(
+    "opentrons_vacuum_manifold_collar_short"
+)
+filter_plate = collar.load_labware(
+    name="millipore_96_wellplate_500ul_ultracel_filter",
+    label="Sample Filter Plate",
+)
+```
+
+Spacers sit inside the vacuum base (A3) to raise the collection plate closer to
+the filter plate. They can be stacked. Spacers are **not** Gripper-compatible;
+place and remove them manually via `load_adapter()` on the vacuum base:
+
+| Spacer height | Load name |
+| --- | --- |
+| 3.2 mm | `opentrons_vacuum_manifold_spacer_3.2mm` |
+| 5.2 mm | `opentrons_vacuum_manifold_spacer_5.2mm` |
+| 7.25 mm | `opentrons_vacuum_manifold_spacer_7.25mm` |
+| 12.8 mm | `opentrons_vacuum_manifold_spacer_12.8mm` |
+
+```python
+spacer1 = vacuum.load_adapter("opentrons_vacuum_manifold_spacer_3.2mm")
+spacer2 = spacer1.load_adapter("opentrons_vacuum_manifold_spacer_12.8mm")
+collection_plate = spacer2.load_labware(
+    name="opentrons_96_wellplate_200ul_pcr_full_skirt",
+    label="Collection Wellplate",
+)
+```
+
+### Moving labware
+
+Collars and filter plates are compatible with the Flex Gripper.
+
+- `protocol.move_labware()` can move collars and plates between the dock (A4),
+  the vacuum base (A3), and other deck locations or modules.
+- Moving a collar also moves any filter or well plate placed on top of it.
+- Use `vacuum.move_to_dock(collar, use_gripper=True)` to return a collar stack
+  from the vacuum base to the dock.
+- Set `new_location=vacuum` for the vacuum base (A3), or `new_location=collar`
+  to place a well plate onto a collar staged on the dock (A4).
+- Never move labware on or off the module while the pump is running or the
+  system is under vacuum. Stop the pump, open the vent, and wait for pressure
+  to return to 0 mbar before Gripper moves.
+
+### Controlling vacuum operations
+
+Pressure is gauge pressure in mbar, from `0` (atmospheric) to `-800` (deepest
+vacuum); more negative values mean deeper vacuum. Methods prefixed with
+`start_` are concurrent and return a `Task`; pass tasks to
+`protocol.wait_for_tasks([task])` before moving labware or any dependent step.
+
+Closed-loop pressure control (`start_set_vacuum_pressure()`) monitors internal
+sensors to reach and hold a target from 0 to -800 mbar. It also stops the pump
+and raises an error if the carboy reaches capacity and the mechanical float
+valve closes (detection may take up to 30 seconds).
+
+```python
+vacuum_task = vacuum.start_set_vacuum_pressure(
+    gauge_pressure_mbar=-300,
+    duration_s=30,
+    vent_after=True,
+    equalize_timeout_s=5,
+)
+# Independent pipetting or module work can run here.
+protocol.wait_for_tasks([vacuum_task])
+```
+
+Open-loop power control (`start_set_vacuum_power()`) runs the pump at a fixed
+duty cycle from 1 to 100% with no sensor feedback or motor adjustment. It keeps
+running even after the carboy fills and the float valve closes, so empty the
+carboy before the run and prefer pressure control; use power control only for
+utility tasks such as quick liquid removal or line purging.
+
+```python
+power_task = vacuum.start_set_vacuum_power(
+    percent_power=60,
+    duration_s=20,
+    vent_after=True,
+    equalize_timeout_s=5,
+)
+protocol.wait_for_tasks([power_task])
+```
+
+Multi-step profiles use `start_execute_profile(steps=..., repetitions=...)`.
+Each step requires `enable_pump` and either `gauge_pressure_mbar` or
+`percent_power`; do not mix pressure and power in the same profile. Optional
+step keys include `hold_time_seconds`, `hold_time_minutes`, `ramp_rate`, and
+`timeout_seconds`.
+
+```python
+profile_task = vacuum.start_execute_profile(
+    steps=[
+        {"enable_pump": True, "gauge_pressure_mbar": -200, "hold_time_seconds": 15},
+        {"enable_pump": True, "gauge_pressure_mbar": -500, "hold_time_seconds": 30},
+    ],
+    repetitions=1,
+    vent_after=True,
+    equalize_timeout_s=10,
+)
+protocol.wait_for_tasks([profile_task])
+```
+
+Utility controls:
+
+- `stop_vacuum_pump()` stops the pump and cancels active pressure/power control.
+  It does not release vacuum; call `open_vent()` separately.
+- `open_vent(equalize_timeout_s=...)` opens the vent valve to return to
+  atmospheric pressure. Passing a timeout waits for equalization; waiting is
+  recommended before moving labware.
+- `close_vent()` closes the vent so the system can hold vacuum.
+- `min_gauge_pressure_mbar` (0) and `max_gauge_pressure_mbar` (-800) expose the
+  supported pressure limits.
 
 ## Moving Labware and Lids
 

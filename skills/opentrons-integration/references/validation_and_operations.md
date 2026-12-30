@@ -7,15 +7,16 @@ it compiles or simulates.
 
 The skill pins separate compatibility environments:
 
-- `requirements-flex.txt`: `opentrons==10.0.0`, tested Flex templates at API 2.29
-  plus an API 2.30 meniscus regression. Documented robot maximum is 2.30.
+- `requirements-flex.txt`: `opentrons==10.2.0`, tested Flex templates at API 2.29
+  plus an API 2.30 meniscus regression. Documented robot maximum is 2.31 on
+  robot software 10.2.0 (Flex API 2.15–2.31; OT-2 API 2.0–2.28).
 - `requirements-ot2.txt`: `opentrons==9.0.0`, OT-2 API 2.28.
 
 One-shot simulation:
 
 ```bash
 # Flex
-uv run --no-project --isolated --python 3.12 --with "opentrons==10.0.0" opentrons_simulate protocol.py
+uv run --no-project --isolated --python 3.12 --with "opentrons==10.2.0" opentrons_simulate protocol.py
 
 # OT-2
 uv run --no-project --isolated --python 3.12 --with "opentrons==9.0.0" opentrons_simulate protocol.py
@@ -30,19 +31,20 @@ uv pip install --python .venv-opentrons/bin/python -r skills/opentrons-integrati
 ```
 
 Use `requirements-ot2.txt` instead for the OT-2 compatibility environment.
-`opentrons==10.0.0` intentionally rejects OT-2 protocols after the release-line
+`opentrons==10.2.0` intentionally rejects OT-2 protocols after the release-line
 split; the current OT-2 App remains the authoritative OT-2 analyzer.
 
 Check the package and maximum API implemented by the local library:
 
 ```bash
-uv run --no-project --isolated --python 3.12 --with "opentrons==10.0.0" python -c \
+uv run --no-project --isolated --python 3.12 --with "opentrons==10.2.0" python -c \
   "import opentrons; from opentrons import protocol_api; print(opentrons.__version__, protocol_api.MAX_SUPPORTED_VERSION)"
 ```
 
-For released package 10.0.0 this command prints `10.0.0 2.31`, although the
-official robot versioning page documents Flex only through API 2.30. That
-constant describes the library, not permission to target 2.31 on a robot.
+For released package 10.2.0 this command prints `10.2.0 2.31`. The official
+robot versioning page documents Flex API 2.15–2.31 on robot software 10.2.0
+and OT-2 API 2.0–2.28. That constant describes the library, not permission to
+target 2.31 on a robot that has not been updated to 10.2.0 software.
 
 The local package does not update robot software. A protocol can simulate
 locally and still request an API level unavailable on the target robot.
@@ -62,7 +64,7 @@ objects or validate deck geometry.
 
 ```bash
 # Flex
-uv run --no-project --isolated --python 3.12 --with "opentrons==10.0.0" opentrons_simulate protocol.py
+uv run --no-project --isolated --python 3.12 --with "opentrons==10.2.0" opentrons_simulate protocol.py
 
 # OT-2
 uv run --no-project --isolated --python 3.12 --with "opentrons==9.0.0" opentrons_simulate protocol.py
@@ -258,6 +260,7 @@ Check:
 - Flex staging area and corresponding column-3 slot.
 - Plate-reader lid travel.
 - Stacker shuttle row.
+- Vacuum Module deck adapter A3–A4 and dock staging.
 - Waste chute D3.
 - Partial-nozzle reach and tall adjacent labware.
 
@@ -290,6 +293,8 @@ Check:
 - Lid or latch state.
 - Returned concurrent task was awaited.
 - Temperature or speed is physically reachable.
+- Vacuum Module vent state and pressure are safe (pump stopped, pressure at
+  0 mbar) before moving labware; carboy is empty before open-loop power runs.
 
 ### Plate-reader calculation fails only in simulation
 
